@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reading Planner App</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0a0a0a;
+      color: #d8b46a;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    #root {
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function ReadingPlannerApp() {
+      const [books, setBooks] = useState([]);
+      const [finishedBooks, setFinishedBooks] = useState([]);
+      const [futureBooks, setFutureBooks] = useState([]);
+      const [plans, setPlans] = useState({});
+      const [history, setHistory] = useState({});
+
+      const [title, setTitle] = useState("");
+      const [authors, setAuthors] = useState("");
+      const [genre, setGenre] = useState("");
+      const [totalPages, setTotalPages] = useState("");
+
+      const num = (v) => {
+        const n = parseFloat(v);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      };
+
+      const normalizeBook = (b) => ({
+        title: b.title,
+        authors: b.authors || "Unknown Author",
+        genre: b.genre || "",
+        totalPages: b.totalPages || 300,
+        currentPage: b.currentPage || 0
+      });
+
+      const addBook = () => {
+        if (!title.trim()) return;
+
+        setFutureBooks((prev) => [
+          ...prev,
+          normalizeBook({
+            title,
+            authors,
+            genre,
+            totalPages: num(totalPages),
+            currentPage: 0
+          })
+        ]);
+
+        setTitle("");
+        setAuthors("");
+        setGenre("");
+        setTotalPages("");
+      };
+
+      const generatePlanForBook = (book) => {
+        const normalized = normalizeBook(book);
+
+        setPlans((prev) => ({
+          ...prev,
+          [normalized.title]: {
+            pagesPerDay: 30
+          }
+        }));
+
+        setBooks((prev) => [...prev, normalized]);
+        setFutureBooks((prev) => prev.filter((b) => b.title !== book.title));
+
+        setHistory((prev) => ({
+          ...prev,
+          [normalized.title]: [{ ts: Date.now(), page: 0 }]
+        }));
+      };
+
+      const updateProgress = (book, delta) => {
+        setBooks((prev) =>
+          prev.map((b) => {
+            if (b.title !== book.title) return b;
+
+            const max = b.totalPages || 300;
+            const newPage = Math.max(0, Math.min((b.currentPage || 0) + delta, max));
+
+            setHistory((h) => {
+              const prevLog = h[b.title] || [];
+              return {
+                ...h,
+                [b.title]: [...prevLog, { ts: Date.now(), page: newPage }]
+              };
+            });
+
+            return { ...b, currentPage: newPage };
+          })
+        );
+      };
+
+      const incrementProgress = (book, step = 10) => updateProgress(book, step);
+      const decrementProgress = (book, step = 10) => updateProgress(book, -step);
+
+      const getActualPace = (book) => {
+        const log = history[book.title];
+        if (!log || log.length < 2) return null;
+
+        const first = log[0];
+        const last = log[log.length - 1];
+
+        const days = Math.max(1, (last.ts - first.ts) / (1000 * 60 * 60 * 24));
+        const pages = last.page;
+
+        return pages / days;
+      };
+
+      const finishBook = (book) => {
+        setFinishedBooks((prev) => [...prev, book]);
+        setBooks((prev) => prev.filter((b) => b.title !== book.title));
+      };
+
+      const remove = (title, setter) => {
+        setter((prev) => prev.filter((b) => b.title !== title));
+      };
+
+      const styles = {
+        page: {
+          background: "#1b120d",
+          color: "#d8b46a",
+          minHeight: "auto",
+          padding: 20,
+          fontFamily: "Georgia, serif",
+          border: "1px solid #3a2418",
+          borderRadius: 14
+        },
+        card: {
+          background: "#24160f",
+          padding: 16,
+          borderRadius: 12,
+          marginBottom: 16,
+          border: "1px solid #3a2418"
+        },
+        input: {
+          width: "100%",
+          padding: 8,
+          marginTop: 6,
+          marginBottom: 6,
+          background: "#140c08",
+          color: "#d8b46a",
+          border: "1px solid #3a2418"
+        },
+        button: {
+          background: "black",
+          color: "#d8b46a",
+          border: "1px solid #d8b46a",
+          padding: "6px 10px",
+          marginRight: 6,
+          marginTop: 6,
+          cursor: "pointer"
+        },
+        row: {
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 12,
+          marginTop: 10,
+          paddingBottom: 10,
+          borderBottom: "1px solid #3a2418"
+        },
+        progressBg: {
+          height: 8,
+          background: "#3a2418",
+          borderRadius: 4,
+          marginTop: 6
+        },
+        progressFill: {
+          height: 8,
+          background: "#d8b46a",
+          borderRadius: 4
+        },
+        forecastBox: {
+          marginTop: 10,
+          padding: 10,
+          background: "#140c08",
+          border: "1px solid #3a2418",
+          borderRadius: 8,
+          fontSize: 15
+        }
+      };
+
+      return (
+        <div style={styles.page}>
+          <h1>Reading Planner</h1>
+
+          <div style={styles.card}>
+            <h2>Add Book</h2>
+            <input style={styles.input} placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input style={styles.input} placeholder="Author" value={authors} onChange={(e) => setAuthors(e.target.value)} />
+            <input style={styles.input} placeholder="Genre" value={genre} onChange={(e) => setGenre(e.target.value)} />
+            <input style={styles.input} placeholder="Pages" value={totalPages} onChange={(e) => setTotalPages(e.target.value)} />
+            <button style={styles.button} onClick={addBook}>Add</button>
+          </div>
+
+          <div style={styles.card}>
+            <h2>Want to Read</h2>
+            {futureBooks.map((b, i) => (
+              <div key={i} style={styles.row}>
+                <div>{b.title}</div>
+                <button style={styles.button} onClick={() => generatePlanForBook(b)}>Generate Plan</button>
+              </div>
+            ))}
+          </div>
+
+          <div style={styles.card}>
+            <h2>Current Library</h2>
+            {books.map((b, i) => {
+              const plan = plans[b.title];
+              const remaining = Math.max((b.totalPages || 300) - (b.currentPage || 0), 0);
+              const planned = plan?.pagesPerDay || 30;
+              const actual = getActualPace(b);
+              const blended = actual ? (planned * 0.7 + actual * 0.3) : planned;
+              const forecastDays = blended ? Math.ceil(remaining / blended) : null;
+              const progress = b.totalPages ? (b.currentPage / b.totalPages) * 100 : 0;
+
+              return (
+                <div key={i} style={{ marginBottom: 18 }}>
+                  <div style={styles.row}>
+                    <div>
+                      <div style={{ fontSize: 16, fontWeight: "bold" }}>{b.title}</div>
+                      <div style={{ fontSize: 14, opacity: 0.8 }}>by {b.authors} • {b.genre}</div>
+                      <div style={{ fontSize: 14, opacity: 0.8 }}>{b.currentPage} / {b.totalPages} pages</div>
+                    </div>
+                    <button style={styles.button} onClick={() => finishBook(b)}>Finish</button>
+                  </div>
+
+                  <div style={styles.progressBg}>
+                    <div style={{ ...styles.progressFill, width: `${progress}%` }} />
+                  </div>
+
+                  <div>
+                    <button style={styles.button} onClick={() => incrementProgress(b, 10)}>+10</button>
+                    <button style={styles.button} onClick={() => decrementProgress(b, 10)}>-10</button>
+                    <button style={styles.button} onClick={() => incrementProgress(b, 5)}>+5</button>
+                    <button style={styles.button} onClick={() => decrementProgress(b, 5)}>-5</button>
+                  </div>
+
+                  <div style={styles.forecastBox}>
+                    <b>Forecast</b>
+                    <div>
+                      {forecastDays ? `${forecastDays} days remaining (adaptive pace)` : "Set a plan to generate forecast"}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={styles.card}>
+            <h2>Finished Library</h2>
+            {finishedBooks.map((b, i) => (
+              <div key={i} style={styles.row}>
+                <div>{b.title}</div>
+                <button style={styles.button} onClick={() => remove(b.title, setFinishedBooks)}>Remove</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ReadingPlannerApp />);
+  </script>
+  <script>
+    (function () {
+      let frameHandle = null;
+
+      function sendHeight() {
+        if (frameHandle) cancelAnimationFrame(frameHandle);
+        frameHandle = requestAnimationFrame(() => {
+          const height = Math.ceil(document.documentElement.scrollHeight);
+          window.parent.postMessage({ type: "plannerHeight", height: height }, "*");
+        });
+      }
+
+      window.addEventListener("load", sendHeight);
+      window.addEventListener("resize", sendHeight);
+
+      const observer = new ResizeObserver(sendHeight);
+      observer.observe(document.documentElement);
+      observer.observe(document.body);
+
+      setInterval(sendHeight, 1000);
+    })();
+  </script>
+</body>
+</html>

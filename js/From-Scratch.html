@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Reading Is Awesome</title>
+  <link rel="stylesheet" href="from-scratch.css" />
+</head>
+<body id="top">
+  <header class="container">
+    <div class="header-layout">
+      <img class="header-image" src="img/reading-header.webp" alt="Person reading a book" />
+      <div class="header-copy">
+        <h1>Why Reading Is Awesome</h1>
+        <p class="subtitle">
+          Reading is one of the easiest ways to upgrade your mind, reduce stress, and discover worlds you never knew existed.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top-block">
+      <nav class="anchor-nav" aria-label="Section navigation">
+        <a href="#reading-facts">Reading Facts</a>
+        <a href="#fun-facts">Fun Facts</a>
+        <a href="#read-more">Read More Tips</a>
+        <a href="#video">Video</a>
+        <a href="#literacy-dashboard">Literacy Data Viz</a>
+        <a href="#reading-planner">Reading Planner App</a>
+      </nav>
+    </div>
+
+    <div class="facts-block">
+      <section class="card reading-facts" id="reading-facts">
+        <h2>Reading Facts</h2>
+        <ol>
+          <li>
+            Mental Benefits
+            <ul>
+              <li>Reading expands your perspective and helps you think creatively.</li>
+              <li>It improves focus and strengthens memory over time.</li>
+              <li>Stories help your brain practice empathy by seeing life through other people.</li>
+            </ul>
+          </li>
+          <li>
+            Communication Benefits
+            <ul>
+              <li>Reading builds vocabulary naturally.</li>
+              <li>It improves your writing and speaking skills.</li>
+              <li>Readers often become better at explaining ideas clearly.</li>
+            </ul>
+          </li>
+          <li>
+            Wellness Benefits
+            <ul>
+              <li>Reading can reduce stress and help you relax.</li>
+              <li>Even short daily reading sessions can boost your mood.</li>
+              <li>A regular reading habit can improve your sleep routine.</li>
+            </ul>
+          </li>
+          <li>
+            Academic and Career Benefits
+            <ul>
+              <li>Reading strengthens comprehension skills used in school and work.</li>
+              <li>It helps you learn faster when picking up new topics.</li>
+              <li>Strong reading habits support better critical thinking and problem solving.</li>
+            </ul>
+          </li>
+          <li>
+            Lifelong Learning Benefits
+            <ul>
+              <li>Books let you learn from experts in almost any field.</li>
+              <li>Reading keeps your curiosity active throughout life.</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <section class="highlight" id="fun-facts">
+        <h2>Fun Facts About Reading</h2>
+        <ul>
+          <li>Reading for pleasure is linked to better focus, better memory, and stronger empathy.</li>
+          <li>Just a few minutes of reading can help your mind feel calmer.</li>
+          <li>People who read often are exposed to thousands of new words each year.</li>
+          <li>Reading different genres can improve creativity in surprising ways.</li>
+          <li>Finishing a book gives your brain a small sense of accomplishment and momentum.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="extras-block">
+      <section class="card read-more" id="read-more">
+        <h2>Easy Ways to Read More</h2>
+        <ul>
+          <li>Carry a book or e-reader everywhere.</li>
+          <li>Read 10 pages before bed.</li>
+          <li>Pick books you actually enjoy, not just books you think you should read.</li>
+          <li>Join a reading challenge with a friend.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="video" style="text-align: center;">
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/AUw7laSlcbo?si=1m7CMZA8jqi6I0hI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </section>
+
+      <section class="card literacy-dashboard" id="literacy-dashboard">
+        <h2>Live Literacy Data Visualization (2024-2025)</h2>
+        <p class="chart-note">
+          Source: National Literacy Institute 2024-2025 Literacy Statistics
+        </p>
+        <div class="chart-wrap">
+          <canvas id="literacyStatsChart" aria-label="Bar chart of U.S. literacy statistics for 2024-2025" role="img"></canvas>
+        </div>
+        <div class="stat-strip">
+          <div class="mini-stat">
+            <span class="mini-stat-label">U.S. Literacy Rank</span>
+            <strong>36th</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Estimated Annual Cost</span>
+            <strong>$2.2 Trillion</strong>
+          </div>
+        </div>
+        <p class="source-citation">
+          Source: <a href="https://www.thenationalliteracyinstitute.com/2024-2025-literacy-statistics" target="_blank" rel="noopener noreferrer">National Literacy Institute, 2024-2025 Literacy Statistics</a>
+        </p>
+      </section>
+
+      <section class="card planner-section" id="reading-planner">
+        <h2>Reading Planner Web App</h2>
+        <p class="chart-note">Use this planner to add books, track progress, and forecast finish dates.</p>
+        <iframe
+          id="planner-frame"
+          class="planner-frame"
+          src="reading-planner.html"
+          title="Reading Planner Web App"
+          loading="lazy"
+        ></iframe>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <a class="back-top" href="#top">Back to Top</a><br />
+    Reading is awesome because every page helps you grow.
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    const chartCanvas = document.getElementById("literacyStatsChart");
+
+    if (chartCanvas) {
+      new Chart(chartCanvas, {
+        type: "bar",
+        data: {
+          labels: [
+            "Adults Literate",
+            "Adults Illiterate",
+            "Below 6th-Grade Literacy",
+            "Below 5th-Grade Literacy",
+            "Low-Literacy Adults Born Outside U.S."
+          ],
+          datasets: [
+            {
+              label: "Percent (%)",
+              data: [79, 21, 54, 20, 34],
+              backgroundColor: [
+                "rgba(34, 197, 94, 0.7)",
+                "rgba(239, 68, 68, 0.7)",
+                "rgba(59, 130, 246, 0.7)",
+                "rgba(250, 204, 21, 0.7)",
+                "rgba(168, 85, 247, 0.7)"
+              ],
+              borderColor: [
+                "rgba(34, 197, 94, 1)",
+                "rgba(239, 68, 68, 1)",
+                "rgba(59, 130, 246, 1)",
+                "rgba(250, 204, 21, 1)",
+                "rgba(168, 85, 247, 1)"
+              ],
+              borderWidth: 1.5,
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: "y",
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: "#e5e7eb" },
+              grid: { color: "rgba(156, 163, 175, 0.2)" }
+            },
+            y: {
+              ticks: { color: "#e5e7eb" },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: "#ffffff" }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return context.parsed.x + "%";
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    window.addEventListener("message", function (event) {
+      if (!event.data || event.data.type !== "plannerHeight") return;
+
+      const plannerFrame = document.getElementById("planner-frame");
+      if (!plannerFrame) return;
+
+      const nextHeight = Number(event.data.height);
+      if (!Number.isFinite(nextHeight) || nextHeight < 300) return;
+
+      plannerFrame.style.height = nextHeight + "px";
+    });
+  </script>
+</body>
+</html>
